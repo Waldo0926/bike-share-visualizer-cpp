@@ -8,7 +8,7 @@ struct PixelPoint {
 };
 
 // Converts GPS coordinates (latitude, longitude) into pixel coordinates
-// on the bundled Chicago map image (legacy/assets/map.bmp).
+// on the bundled Chicago map image (data/map.bmp).
 //
 // The original program buried this transform as a magic-number one-liner
 // inside a button-click handler:

@@ -1,6 +1,6 @@
 # Modernisation notes
 
-The original program (preserved in [`../legacy/`](../legacy/)) worked — it
+The original program (preserved in [`../legacy/`](../legacy/)) worked: it
 was graded, and it really did import a 588-station dataset, plot it on a
 city map, answer station queries and animate a simulated trip.
 Revisiting it in 2026 was about finding what an early-undergraduate MFC
@@ -31,7 +31,7 @@ The first line of `chicago_bike_stations.csv` is the column header
 (`Station ID,Station Name,Address,...`), not data. Nothing checked for
 that, so the header became "station #1": `_wtoi("Total Docks")` and
 `_wtof("Latitude")` both quietly evaluate to `0`, and the status field
-became the literal string `Status`, which is not `"In Service"` — so the
+became the literal string `Status`, which is not `"In Service"`, so the
 phantom row was also counted as a station that was *out* of service.
 
 The original program's own statistics panel shows exactly this
@@ -58,7 +58,7 @@ Loaded 588 stations
 The dock numbers agree exactly (9835 in service, and 10251 − 9835 = 416
 out of service, matching the original's 416), which confirms the parsing
 is otherwise faithful. The only differences are the station count (588
-rather than 589) and the "not in service" count (0 rather than 1) — both
+rather than 589) and the "not in service" count (0 rather than 1), both
 of which were the header row being mistaken for a real station with zero
 docks. There was never an out-of-service station in this dataset.
 
@@ -72,7 +72,7 @@ of real-dataset numbers above so the fix stays honest.
 ## 2. `rand() % 589` assumed a fixed dataset size
 
 `OnBnClickedCheckbutton()` picked two random station indices with
-`rand() % 589` — hardcoded to the row count of one specific file
+`rand() % 589`, hardcoded to the row count of one specific file
 (including, as it happens, the header row). Point it at a dataset with
 more or fewer rows and it would either never reach the later stations or
 index past the end of the arrays.
@@ -96,8 +96,8 @@ if (num1 == num2)
 ```
 
 `num2 % 100` does not make `num2` differ from `num1`. Whenever the
-collision happened at a value below 100 — which is 100 of the 589
-possible collisions — `num2 % 100 == num2`, so the "fix" left both
+collision happened at a value below 100 (which is 100 of the 589
+possible collisions), `num2 % 100 == num2`, so the "fix" left both
 indices identical. The program got away with it because the separation
 heuristic further down (which requires the two points to be at least 100
 pixels apart on both axes) then rejected the degenerate pair anyway. The
@@ -113,7 +113,7 @@ The same function's `while (flag2 == 0)` loop kept drawing random pairs
 until it found two stations far enough apart and roughly diagonal to each
 other. For the bundled Chicago dataset that terminates quickly in
 practice, but nothing stopped it spinning forever on a sparser or more
-clustered dataset where the heuristic can never be satisfied — and since
+clustered dataset where the heuristic can never be satisfied, and since
 this ran on the UI thread, that would have frozen the whole window with
 no way out.
 
@@ -127,7 +127,7 @@ checks the call returns promptly.
 
 Fields were extracted with repeated `CString::Find(',')` / `Mid()` calls.
 That happens to work for the first eight columns of this file, but the
-dataset's ninth column is `"(41.956057, -87.668835)"` — a quoted field
+dataset's ninth column is `"(41.956057, -87.668835)"`, a quoted field
 containing its own comma, which naive comma-splitting would tear in half
 if anything ever needed it. Numeric fields were never validated either: a
 malformed row was not rejected, it just converted to `0` through
@@ -171,7 +171,7 @@ Writing an integration test over the real dataset turned up something the
 original could not have told you: of the 588 stations, **587 project
 inside the map image and one does not**. Station 398, *Rainbow Beach*, is
 the easternmost station in the export (longitude −87.5494) and lands at
-x = 365 on a 365-pixel-wide image — about 50 metres past the right edge
+x = 365 on a 365-pixel-wide image, about 50 metres past the right edge
 of the area the map was calibrated for.
 
 The original drew its points straight into a Win32 device context, which
@@ -198,7 +198,7 @@ map without a test noticing.
 The file-open dialog defaulted to `L"D:\\"`, which only helps if the
 person running it happens to have a `D:` drive. The user-import handler
 was capped at 50 rows (`i++ < 50`) the same way the station loader was
-capped at 589 — literals baked into loop conditions rather than derived
+capped at 589, with literals baked into loop conditions rather than derived
 from the data. None of this misbehaves on exactly the right input, which
 is what makes it the kind of thing that breaks quietly on someone else's
 machine. The CLI takes every path as an argument and imposes no row
@@ -211,8 +211,8 @@ The trip-distance formula
 pixel-space "is this pair spread out enough to animate" heuristic
 (`|Δy − Δx| < 30`, `|Δx| > 100`, `|Δy| > 100`) are both kept exactly as
 the original defined them. They were sensible reads of the assignment
-brief — approximate a trip on a Manhattan-style grid, and only animate
-trips that read as a visible diagonal on the map — not bugs.
+brief (approximate a trip on a Manhattan-style grid, and only animate
+trips that read as a visible diagonal on the map), not bugs.
 `testTripDistanceMatchesOriginalFormula` pins the formula to the original
 worked values.
 

@@ -36,7 +36,7 @@ logic out of a Windows-only GUI, and put it under real automated tests.
 - A dependency-free BMP reader/writer that renders every station onto
   the original calibrated map image, and reports stations that project
   outside the map area instead of silently dropping them
-- 17 tests via CTest, including integration tests over the real dataset,
+- 22 tests via CTest, including integration tests over the real dataset,
   run on Ubuntu, macOS and Windows in CI
 - Zero third-party dependencies
 
